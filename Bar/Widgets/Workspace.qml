@@ -6,23 +6,28 @@ import qs.Settings
 
 Repeater {
     id: root
-    model: Hyprland.workspaces
+    required property ShellScreen screen
+    readonly property HyprlandMonitor monitor: screen ? Hyprland.monitorFor(screen) : null
+
+    model: monitor ? Hyprland.workspaces.values.filter(workspace => workspace.monitor === root.monitor) : []
     Rectangle {
         id: workspace
-        required property var modelData
+        required property HyprlandWorkspace modelData
+        readonly property bool activeOnMonitor: modelData === root.monitor?.activeWorkspace
+
         height: Settings.px(24)
         radius: Settings.px(8)
         implicitHeight: Settings.px(26)
         implicitWidth: Math.max(Settings.px(22), workspaceContent.implicitWidth + Settings.px(14))
 
         border {
-            width: modelData.id == Hyprland.focusedWorkspace?.id ? 1 : 0
+            width: workspace.activeOnMonitor ? 1 : 0
             color: Theme.workspaceOutline
         }
         color: {
-            if (workspace.containsMouse) {
+            if (workspaceMouse.containsMouse) {
                 return Theme.surfaceHover;
-            } else if (modelData.id === Hyprland.focusedWorkspace?.id) {
+            } else if (workspace.activeOnMonitor) {
                 return Theme.surface;
             } else {
                 return "transparent";

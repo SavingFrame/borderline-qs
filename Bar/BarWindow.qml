@@ -59,6 +59,7 @@ PanelWindow {
                     anchors.left: parent.left
                     anchors.verticalCenter: parent.verticalCenter
                     Workspace {
+                        screen: root.screen
                         Layout.fillWidth: true
                     }
                 }

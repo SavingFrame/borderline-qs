@@ -8,7 +8,7 @@ Singleton {
 
     // General
     readonly property string fontFamily: "Adwaita Sans"
-    readonly property real uiScale: 1.25
+    readonly property real uiScale: 1
 
     // Bar
     readonly property int barSpacing: 6
