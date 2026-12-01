@@ -6,7 +6,7 @@ import qs.Settings
 Scope {
     id: root
 
-    property string monitorSerial: Quickshell.env("DDC_MONITOR_SERIAL") ?? Settings.brightnessMonitorSerial
+    required property string monitorSerial
     signal preview(real level)
 
     property int maximum: 0
@@ -37,6 +37,8 @@ Scope {
     }
 
     function adjust(steps: int) {
+        if (!monitorSerial)
+            return;
         if (maximum === 0) {
             pendingSteps += steps;
         } else {
@@ -54,11 +56,11 @@ Scope {
     }
 
     function pump() {
-        if (ddc.running)
+        if (!monitorSerial || ddc.running)
             return;
 
-        const target = monitorSerial ? ["--sn", monitorSerial] : ["--display", "1"];
-        const command = ["timeout", "-k", "1s", "5s", "ddcutil", ...target];
+        const command = ["timeout", "-k", "1s", "5s", "ddcutil", "--sn", monitorSerial];
+        ddc.serial = monitorSerial;
         if (needsWrite) {
             needsWrite = false;
             ddc.sent = desired;
@@ -70,10 +72,22 @@ Scope {
         }
     }
 
-    Component.onCompleted: pump()
+    Component.onCompleted: Qt.callLater(pump)
+
+    onMonitorSerialChanged: {
+        available = false;
+        maximum = 0;
+        desired = 0;
+        pendingSteps = 0;
+        needsWrite = false;
+        showRequested = false;
+        readRequested = false;
+        Qt.callLater(pump);
+    }
 
     Process {
         id: ddc
+        property string serial
         property int sent: -1 // A negative value means this command is a read.
         environment: ({
                 LC_ALL: "C"
@@ -83,6 +97,10 @@ Scope {
         }
 
         onExited: function (exitCode, exitStatus) {
+            if (ddc.serial !== root.monitorSerial) {
+                Qt.callLater(root.pump);
+                return;
+            }
             const ok = exitCode === 0 && exitStatus === 0;
             if (ddc.sent >= 0) {
                 // Keep only the latest target. Don't retry failed writes on a loop.
@@ -90,7 +108,7 @@ Scope {
                     root.needsWrite = false;
                 if (!ok) {
                     root.readRequested = true;
-                    console.warn("Brightness write failed (exit", exitCode + ")");
+                    console.warn("Brightness write failed for", ddc.serial, "(exit", exitCode + ")");
                 }
                 Qt.callLater(root.pump);
                 return;
@@ -103,7 +121,8 @@ Scope {
             const reading = ok && /^VCP\s+10\s+C\s+(\d+)\s+(\d+)\s*$/.exec(output.text);
             if (!reading || Number(reading[2]) === 0) {
                 root.available = false;
-                console.warn("Could not read monitor brightness (exit", exitCode + ")");
+                root.maximum = 0;
+                console.warn("Could not read monitor brightness for", ddc.serial, "(exit", exitCode + ")");
                 return;
             }
 

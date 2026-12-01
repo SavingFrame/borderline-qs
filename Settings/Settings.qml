@@ -34,7 +34,6 @@ Singleton {
     readonly property list<string> mediaOsdIgnoredPlayers: ["org.mpris.MediaPlayer2.TelegramDesktop"]
 
     // Hardware
-    readonly property string brightnessMonitorSerial: "" // Empty selects DDC display 1 unless overridden by DDC_MONITOR_SERIAL.
     readonly property real brightnessStepPercent: 5
     readonly property int nightLightTemperatureK: 4000
 

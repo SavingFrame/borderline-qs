@@ -1,9 +1,8 @@
 import Quickshell
+import Quickshell.Hyprland
 import Quickshell.Services.Pipewire
 import Quickshell.Services.Mpris
-import Quickshell.Io
 import QtQuick
-import qs.Bar
 import qs.Settings
 
 Scope {
@@ -13,12 +12,11 @@ Scope {
         objects: [Pipewire.defaultAudioSink]
     }
 
-    property bool osd_active: false
+    property ShellScreen osdScreen: null
     property string osdIcon: ""
     property int osdPercent: 0
     property string osdMode: "progress"
     property MprisPlayer player
-    readonly property alias brightness: monitorBrightness
     Connections {
         target: {
             const sink = Pipewire.defaultAudioSink;
@@ -91,37 +89,31 @@ Scope {
         }
     }
 
-    MonitorBrightness {
-        id: monitorBrightness
-        onPreview: level => root.showProgressOverlay("\uE1AC", level)
+    function showProgressOverlay(icon: string, level: real): void {
+        showProgressOverlayOnScreen(icon, level, focusedScreen());
     }
 
-    IpcHandler {
-        target: "barOsd"
-
-        function brightnessUp() {
-            monitorBrightness.adjust(1);
-        }
-        function brightnessDown() {
-            monitorBrightness.adjust(-1);
-        }
-        function brightnessShow() {
-            monitorBrightness.show();
-        }
-    }
-
-    function showProgressOverlay(icon: string, level: real) {
+    function showProgressOverlayOnScreen(icon: string, level: real, screen: ShellScreen): void {
         root.osdIcon = icon;
         root.osdPercent = Math.round(level * 100);
-        root.osd_active = true;
         root.osdMode = "progress";
-        osdTimer.restart();
+        showOnScreen(screen);
     }
 
     function showMediaOverlay(player: MprisPlayer) {
         root.player = player;
         root.osdMode = "media";
-        root.osd_active = true;
+        showOnScreen(focusedScreen());
+    }
+
+    function focusedScreen(): ShellScreen {
+        const screenName = Hyprland.focusedMonitor?.name;
+        const screens = Quickshell.screens;
+        return screens.find(screen => screen.name === screenName) ?? screens[0] ?? null;
+    }
+
+    function showOnScreen(screen: ShellScreen): void {
+        root.osdScreen = screen;
         osdTimer.restart();
     }
 
@@ -129,6 +121,6 @@ Scope {
         id: osdTimer
         interval: Settings.osdTimeoutMs
         repeat: false
-        onTriggered: root.osd_active = false
+        onTriggered: root.osdScreen = null
     }
 }

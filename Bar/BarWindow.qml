@@ -1,4 +1,5 @@
 import Quickshell
+import Quickshell.Hyprland
 import Quickshell.Wayland
 import QtQuick
 import QtQuick.Layouts
@@ -25,6 +26,21 @@ PanelWindow {
     required property BarOsdController osdController
     required property NotificationService notificationService
     readonly property real barRoundness: 1 - controlCenter.reveal
+    readonly property bool osdVisible: root.screen !== null && root.screen === root.osdController.osdScreen
+
+    readonly property alias brightness: monitorBrightness
+
+    MonitorBrightness {
+        id: monitorBrightness
+        monitorSerial: {
+            const monitors = Hyprland.monitors.values;
+            const monitor = monitors.find(item => item.name === root.screen?.name);
+            const serial = monitor?.lastIpcObject.serial?.trim() ?? "";
+            // Never guess a DDC target when the serial is missing or ambiguous.
+            return serial && !monitors.some(item => item !== monitor && item.lastIpcObject.serial?.trim() === serial) ? serial : "";
+        }
+        onPreview: level => root.osdController.showProgressOverlayOnScreen("\uE1AC", level, root.screen)
+    }
 
     IdleInhibitor {
         window: root
@@ -49,8 +65,8 @@ PanelWindow {
             anchors.bottomMargin: root.barRoundness
 
             Item {
-                opacity: root.osdController.osd_active ? 0 : 1
-                enabled: !root.osdController.osd_active
+                opacity: root.osdVisible ? 0 : 1
+                enabled: !root.osdVisible
                 anchors.fill: parent
                 anchors.leftMargin: 10
                 anchors.rightMargin: 10
@@ -158,8 +174,8 @@ PanelWindow {
                 id: osdBar
 
                 trackWidth: parent.width * 0.4
-                opacity: root.osdController.osd_active ? 1 : 0
-                enabled: root.osdController.osd_active
+                opacity: root.osdVisible ? 1 : 0
+                enabled: root.osdVisible
                 anchors.centerIn: parent
                 value: root.osdController.osdPercent
                 icon: root.osdController.osdIcon
@@ -184,7 +200,7 @@ PanelWindow {
         anchor.rect.x: 0
         anchor.rect.y: root.height
         opened: root.controlCenterOpened
-        brightness: root.osdController.brightness
+        brightness: root.brightness
         notificationService: root.notificationService
         onDismissRequested: root.controlCenterOpened = false
     }

@@ -77,9 +77,9 @@ paru -S ttf-material-symbols-variable-git
 
  ### External monitor brightness
 
- Install `ddcutil` and enable DDC/CI in the monitor's settings. The brightness worker defaults to `ddcutil` display 1. To target a specific monitor, set `brightnessMonitorSerial` in `Settings/Settings.qml`. `DDC_MONITOR_SERIAL` in Quickshell's launch environment overrides that setting.
+ Install `ddcutil` and enable DDC/CI in each monitor's settings. The Control Center slider controls the display it is on. Displays are matched by the serial reported by Hyprland, and the slider is disabled if the display cannot be matched or read.
 
- Bind `scripts/monitor-brightness up` and `scripts/monitor-brightness down` in Hyprland using the script's absolute path. The OSD shows the requested level immediately. Run `scripts/monitor-brightness show` to read the actual level and preview the OSD without changing brightness.
+ Bind `quickshell -c borderline-qs ipc call barOsd brightnessUp` and `quickshell -c borderline-qs ipc call barOsd brightnessDown` in Hyprland to adjust the focused monitor. Use `quickshell -c borderline-qs ipc call barOsd brightnessShow` to read that monitor's level and preview the OSD without changing brightness.
 
  ### Customization
 
