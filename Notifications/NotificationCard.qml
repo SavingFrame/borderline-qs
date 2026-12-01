@@ -9,6 +9,7 @@ Rectangle {
 
     required property var notification
     property bool compact: false
+    property bool activateDefaultOnClick: false
     property bool groupExpanded: false
     property int olderCount: 0
     signal dismissRequested()
@@ -21,6 +22,16 @@ Rectangle {
     readonly property string attachmentSource: attachment !== appIconSource
         && (attachment.startsWith("image://") || attachment.startsWith("file:")) ? attachment : ""
     readonly property var progress: notification?.hints?.value
+    readonly property var defaultAction: {
+        if (activateDefaultOnClick) {
+            const actions = notification?.actions ?? [];
+            for (let i = 0; i < actions.length; ++i) {
+                if (actions[i].identifier === "default")
+                    return actions[i];
+            }
+        }
+        return null;
+    }
     implicitHeight: content.implicitHeight + 2 * Settings.px(12)
     radius: Settings.px(10)
     color: Theme.surface
@@ -82,12 +93,19 @@ Rectangle {
             spacing: Settings.px(10)
 
             TapHandler {
-                enabled: root.olderCount > 0
-                onTapped: root.toggleGroupRequested()
+                enabled: root.defaultAction !== null || root.olderCount > 0
+                acceptedButtons: Qt.LeftButton
+                gesturePolicy: TapHandler.DragThreshold
+                onTapped: {
+                    if (root.defaultAction)
+                        root.defaultAction.invoke();
+                    else
+                        root.toggleGroupRequested();
+                }
             }
 
             HoverHandler {
-                enabled: root.olderCount > 0
+                enabled: root.defaultAction !== null || root.olderCount > 0
                 cursorShape: Qt.PointingHandCursor
             }
 

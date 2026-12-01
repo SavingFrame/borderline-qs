@@ -44,6 +44,7 @@ PanelWindow {
                 width: stack.width
                 notification: modelData
                 compact: true
+                activateDefaultOnClick: !leaving
                 onDismissRequested: slideOut(true)
 
                 property bool leaving: false
