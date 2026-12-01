@@ -100,12 +100,22 @@ Scope {
         }
     }
 
+    function chooseToastScreenName(): string {
+        const focusedMonitor = Hyprland.focusedMonitor;
+        if (focusedMonitor?.activeWorkspace?.hasFullscreen) {
+            const otherScreen = Quickshell.screens.find(screen => screen.name !== focusedMonitor.name);
+            if (otherScreen)
+                return otherScreen.name;
+        }
+        return focusedMonitor?.name ?? "";
+    }
+
     function enqueueToast(notification): void {
         const ids = toasts.map(item => item.id);
         if (ids.includes(notification.id) || ids.length >= Settings.notificationMaxToasts || dnd)
             return;
         if (ids.length === 0)
-            toastScreenName = Hyprland.focusedMonitor?.name ?? "";
+            toastScreenName = chooseToastScreenName();
         toastIds = [...ids, notification.id];
         if (soundEnabled && toastScreen)
             sound.play(notification.hints, false);
