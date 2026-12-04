@@ -198,7 +198,8 @@ PanelWindow {
         implicitWidth: root.implicitWidth
         anchor.window: root
         anchor.rect.x: 0
-        anchor.rect.y: root.height
+        // Overlap the bar by one logical pixel to hide fractional-scale seams.
+        anchor.rect.y: root.height - 1
         opened: root.controlCenterOpened
         brightness: root.brightness
         notificationService: root.notificationService
