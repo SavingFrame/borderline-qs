@@ -73,14 +73,27 @@ PanelWindow {
 
                 RowLayout {
                     anchors.left: parent.left
+                    anchors.right: centerRow.left
+                    anchors.rightMargin: Settings.px(12)
                     anchors.verticalCenter: parent.verticalCenter
                     Workspace {
                         screen: root.screen
+                    }
+                    FocusedWindow {
+                        screen: root.screen
+                        Layout.fillWidth: true
+                        Layout.minimumWidth: 0
+                        // Shrink when space runs out, but never grow past the content.
+                        Layout.maximumWidth: implicitWidth
+                        Layout.leftMargin: Settings.px(4)
+                    }
+                    Item {
                         Layout.fillWidth: true
                     }
                 }
 
                 RowLayout {
+                    id: centerRow
                     anchors.centerIn: parent
                     ClockWidget {
                         onDateTapped: root.toggleControlCenter(ControlCenter.Calendar)
