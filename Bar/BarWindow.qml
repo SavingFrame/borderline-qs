@@ -107,6 +107,15 @@ PanelWindow {
                     MediaVisualizer {
                         visible: Settings.barVisualizerEnabled
                         player: root.osdController.player
+
+                        HoverHandler {
+                            cursorShape: Qt.PointingHandCursor
+                        }
+
+                        TapHandler {
+                            acceptedButtons: Qt.LeftButton
+                            onTapped: root.toggleControlCenter(ControlCenter.Sound)
+                        }
                     }
                     KeyboardLayout {}
                     SystemTray {}
